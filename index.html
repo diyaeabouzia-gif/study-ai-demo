@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyAI Coach</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #07111f; color: white; line-height: 1.6; }
+    header {
+      padding: 22px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0b1628;
+      border-bottom: 1px solid #1d3557;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo { font-size: 25px; font-weight: 900; color: #5eead4; }
+    nav a { color: white; text-decoration: none; margin-left: 18px; font-weight: bold; }
+    .hero {
+      padding: 80px 8%;
+      text-align: center;
+      background: radial-gradient(circle at top, #164e63, #07111f 60%);
+    }
+    .hero h1 { font-size: clamp(42px, 7vw, 78px); color: #5eead4; margin-bottom: 18px; }
+    .hero p { max-width: 760px; margin: auto; font-size: 20px; color: #dbeafe; }
+    .btn {
+      display: inline-block;
+      margin: 12px 6px;
+      background: #5eead4;
+      color: #07111f;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    section { padding: 60px 8%; }
+    h2 { color: #5eead4; font-size: 38px; margin-bottom: 20px; text-align: center; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #0b1628;
+      border: 1px solid #1d3557;
+      padding: 24px;
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.22);
+    }
+    .card h3 { color: #5eead4; margin-bottom: 10px; }
+    select, input, textarea {
+      width: 100%;
+      padding: 14px;
+      margin: 8px 0 16px;
+      border-radius: 12px;
+      border: 1px solid #29496f;
+      background: #07111f;
+      color: white;
+      font-size: 16px;
+    }
+    .question { margin-bottom: 18px; padding: 18px; background: #091a30; border-radius: 16px; border: 1px solid #1d3557; }
+    .option { display: block; margin: 8px 0; cursor: pointer; }
+    .result {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 16px;
+      background: #06291f;
+      border: 1px solid #22c55e;
+      display: none;
+    }
+    .chat-box {
+      height: 320px;
+      overflow-y: auto;
+      background: #091a30;
+      border: 1px solid #1d3557;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 15px;
+    }
+    .message { margin-bottom: 12px; padding: 12px; border-radius: 12px; }
+    .user { background: #164e63; text-align: right; }
+    .bot { background: #0b1628; border: 1px solid #1d3557; }
+    footer { text-align: center; padding: 30px; color: #94a3b8; background: #050b13; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">StudyAI Coach</div>
+  <nav>
+    <a href="#quiz">Quiz</a>
+    <a href="#chat">Tutor</a>
+    <a href="#plan">Plan</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Your AI Study Coach</h1>
+  <p>Practice quizzes, test yourself, track weak areas, and talk to a study helper whenever you need help.</p>
+  <a class="btn" href="#quiz">Start Quiz</a>
+  <a class="btn" href="#chat">Ask Tutor</a>
+</div>
+
+<section>
+  <h2>What It Helps With</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>📚 Study Smarter</h3>
+      <p>Choose a subject and get practice questions instantly.</p>
+    </div>
+    <div class="card">
+      <h3>🧠 Find Weak Spots</h3>
+      <p>See what you got wrong and what to review next.</p>
+    </div>
+    <div class="card">
+      <h3>💬 Tutor Chat</h3>
+      <p>Ask questions and get simple explanations.</p>
+    </div>
+  </div>
+</section>
+
+<section id="quiz">
+  <h2>Quiz Generator</h2>
+  <div class="card">
+    <label>Choose Subject</label>
+    <select id="subject">
+      <option value="biology">Biology</option>
+      <option value="geometry">Geometry</option>
+      <option value="history">World History</option>
+      <option value="medical">Medical Terminology</option>
+    </select>
+
+    <button class="btn" onclick="generateQuiz()">Generate Quiz</button>
+
+    <div id="quizArea"></div>
+
+    <button class="btn" onclick="gradeQuiz()">Submit Quiz</button>
+
+    <div class="result" id="resultBox"></div>
+  </div>
+</section>
+
+<section id="chat">
+  <h2>Study Tutor Chat</h2>
+  <div class="card">
+    <div class="chat-box" id="chatBox">
+      <div class="message bot">Hi, I’m your study coach. Ask me something like: “explain mitosis” or “help me with geometry.”</div>
+    </div>
+
+    <input id="chatInput" placeholder="Ask your study question..." />
+    <button class="btn" onclick="sendMessage()">Send</button>
+  </div>
+</section>
+
+<section id="plan">
+  <h2>Study Plan</h2>
+  <div class="card">
+    <label>What test are you studying for?</label>
+    <input id="testName" placeholder="Example: Biology quiz, Geometry test, SAT..." />
+
+    <label>How many days do you have?</label>
+    <input id="days" type="number" placeholder="Example: 7" />
+
+    <button class="btn" onclick="makePlan()">Make Study Plan</button>
+
+    <div class="result" id="planResult"></div>
+  </div>
+</section>
+
+<footer>
+  <p>StudyAI Coach Demo | Built for students who want better grades</p>
+</footer>
+
+<script>
+  const questionBank = {
+    biology: [
+      { q: "What is the powerhouse of the cell?", a: "Mitochondria", options: ["Nucleus", "Mitochondria", "Ribosome", "Cell wall"], explain: "Mitochondria produce energy for the cell." },
+      { q: "What process do plants use to make food?", a: "Photosynthesis", options: ["Respiration", "Photosynthesis", "Digestion", "Osmosis"], explain: "Photosynthesis uses sunlight to make glucose." },
+      { q: "DNA is found mainly in the...", a: "Nucleus", options: ["Nucleus", "Cytoplasm", "Cell membrane", "Vacuole"], explain: "DNA is stored in the nucleus of most cells." }
+    ],
+    geometry: [
+      { q: "A triangle’s angles add up to...", a: "180°", options: ["90°", "180°", "270°", "360°"], explain: "All triangles have interior angles adding to 180°." },
+      { q: "Area of a triangle is...", a: "1/2 × base × height", options: ["base × height", "1/2 × base × height", "side³", "πr²"], explain: "Triangle area formula is half of base times height." },
+      { q: "A right angle equals...", a: "90°", options: ["45°", "90°", "120°", "180°"], explain: "A right angle is exactly 90 degrees." }
+    ],
+    history: [
+      { q: "World War I began in...", a: "1914", options: ["1776", "1914", "1939", "1945"], explain: "World War I began in 1914." },
+      { q: "The Renaissance started in...", a: "Italy", options: ["France", "Italy", "China", "Mexico"], explain: "The Renaissance began in Italy." },
+      { q: "The Cold War was mainly between the U.S. and...", a: "Soviet Union", options: ["Germany", "Japan", "Soviet Union", "Canada"], explain: "The Cold War was between the U.S. and the Soviet Union." }
+    ],
+    medical: [
+      { q: "Cardio means...", a: "Heart", options: ["Brain", "Heart", "Lung", "Kidney"], explain: "Cardio refers to the heart." },
+      { q: "Derm means...", a: "Skin", options: ["Skin", "Bone", "Blood", "Muscle"], explain: "Derm means skin." },
+      { q: "Neuro means...", a: "Nerve", options: ["Nerve", "Stomach", "Eye", "Ear"], explain: "Neuro refers to nerves or the nervous system." }
+    ]
+  };
+
+  let currentQuestions = [];
+
+  function generateQuiz() {
+    const subject = document.getElementById("subject").value;
+    currentQuestions = questionBank[subject];
+    const quizArea = document.getElementById("quizArea");
+    quizArea.innerHTML = "";
+
+    currentQuestions.forEach((item, index) => {
+      let html = `<div class="question"><h3>${index + 1}. ${item.q}</h3>`;
+      item.options.forEach(option => {
+        html += `<label class="option"><input type="radio" name="q${index}" value="${option}"> ${option}</label>`;
+      });
+      html += `</div>`;
+      quizArea.innerHTML += html;
+    });
+
+    document.getElementById("resultBox").style.display = "none";
+  }
+
+  function gradeQuiz() {
+    let score = 0;
+    let feedback = "";
+
+    currentQuestions.forEach((item, index) => {
+      const selected = document.querySelector(`input[name="q${index}"]:checked`);
+      if (selected && selected.value === item.a) {
+        score++;
+      } else {
+        feedback += `<p><strong>Question ${index + 1}:</strong> Correct answer: ${item.a}<br>${item.explain}</p><br>`;
+      }
+    });
+
+    const percent = Math.round((score / currentQuestions.length) * 100);
+    const resultBox = document.getElementById("resultBox");
+    resultBox.style.display = "block";
+    resultBox.innerHTML = `<h3>Your Score: ${score}/${currentQuestions.length} (${percent}%)</h3><br>${feedback || "Great job! You got everything correct."}`;
+  }
+
+  function sendMessage() {
+    const input = document.getElementById("chatInput");
+    const chatBox = document.getElementById("chatBox");
+    const text = input.value.trim();
+    if (!text) return;
+
+    chatBox.innerHTML += `<div class="message user">${text}</div>`;
+
+    let reply = "Good question. Break it into smaller parts, write the key terms, then test yourself with practice questions.";
+
+    if (text.toLowerCase().includes("mitosis")) {
+      reply = "Mitosis is when one cell divides into two identical cells. The main stages are prophase, metaphase, anaphase, and telophase.";
+    } else if (text.toLowerCase().includes("geometry")) {
+      reply = "For geometry, always write the formula first, plug in numbers second, then solve. Don’t skip the formula step.";
+    } else if (text.toLowerCase().includes("cardio")) {
+      reply = "Cardio means heart. Example: cardiology is the study of the heart.";
+    } else if (text.toLowerCase().includes("study")) {
+      reply = "Use 25-minute study blocks. Study one topic, then quiz yourself without looking. That is how you remember better.";
+    }
+
+    chatBox.innerHTML += `<div class="message bot">${reply}</div>`;
+    input.value = "";
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function makePlan() {
+    const testName = document.getElementById("testName").value || "your test";
+    const days = document.getElementById("days").value || 5;
+    const plan = document.getElementById("planResult");
+    plan.style.display = "block";
+    plan.innerHTML = `
+      <h3>Study Plan for ${testName}</h3>
+      <p><strong>Day 1:</strong> Review notes and vocabulary.</p>
+      <p><strong>Day 2:</strong> Practice easy questions.</p>
+      <p><strong>Day 3:</strong> Focus on weak topics.</p>
+      <p><strong>Day 4:</strong> Take a practice quiz.</p>
+      <p><strong>Final Day:</strong> Review mistakes and memorize formulas/key terms.</p>
+      <br>
+      <p>You said you have ${days} days. Spread this plan across those days.</p>
+    `;
+  }
+
+  generateQuiz();
+</script>
+
+</body>
+</html>
